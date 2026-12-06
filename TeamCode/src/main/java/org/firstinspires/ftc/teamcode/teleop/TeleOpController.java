@@ -25,6 +25,8 @@ abstract public class TeleOpController extends RobotController {
         } else if (driveMode == DriveMode.ROBOT_RELATIVE) {
             drive(-gamepad1.left_stick_y, gamepad1.right_stick_x, gamepad1.left_stick_x);
         }
+
+        setShooterGateOpen(gamepad1.right_trigger_pressed);
       
         setShooterRpm(shooterTargetRpm);
         telemetry.addData("shooter target", Math.round(shooterTargetRpm));
@@ -36,6 +38,8 @@ abstract public class TeleOpController extends RobotController {
 
     @Override
     public void runOpMode() {
+        initRobot();
+
         while (!isStarted()) {
             if (gamepad1.left_bumper && gamepad1.right_bumper) {
                 driveMode = DriveMode.NO_OP;
@@ -50,11 +54,11 @@ abstract public class TeleOpController extends RobotController {
         if (isStopRequested()) return;
 
         while (opModeIsActive()) {
-            pinpoint.update();
+            if (pinpoint != null) pinpoint.update();
             loopTeleOp();
             idle();
         }
 
-        stopMotors();
+        turnOff();
     }
 }

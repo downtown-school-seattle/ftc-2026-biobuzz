@@ -4,12 +4,14 @@ import com.qualcomm.hardware.gobilda.GoBildaPinpointDriver;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
+import com.qualcomm.robotcore.hardware.Servo;
 
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 
 abstract public class RobotController extends LinearOpMode {
     public GoBildaPinpointDriver pinpoint;
+    public Servo shooterGate;
     public DcMotor frontLeftDrive;
     public DcMotor frontRightDrive;
     public DcMotor backLeftDrive;
@@ -21,13 +23,18 @@ abstract public class RobotController extends LinearOpMode {
     public static final MotorTable INTAKE_SPEC = MotorTable.GOBILDA_1620_RPM;
     public static final double SHOOTER_MAX_RPM = 4500;
     public static final double INTAKE_MAX_RPM = 1000;
+    public static final double GATE_CLOSED_POSITION = 1.85;
+    public static final double GATE_OPEN_POSITION = 1.0;
     protected double shooterTargetRpm = 4200;
+
+    private boolean currentShooterGatePosition = false;
 
     public void initRobot() {
         initDrive();
-        initPinpoint();
+//        initPinpoint();
         initShooter();
         initIntake();
+        initShooterGate();
     }
 
     public void initDrive() {
@@ -56,10 +63,11 @@ abstract public class RobotController extends LinearOpMode {
         configurePinpoint();
     }
 
-    public void stopMotors() {
+    public void turnOff() {
         stopDriveMotors();
         intakeMotor.setPower(0);
         shooterMotor.setPower(0);
+        shooterGate.setPosition(GATE_CLOSED_POSITION);
     }
 
     public void initShooter() {
@@ -71,6 +79,9 @@ abstract public class RobotController extends LinearOpMode {
         intakeMotor = hardwareMap.get(DcMotorEx.class, "intake");
         intakeMotor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
         intakeMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+    }
+    public void initShooterGate() {
+        shooterGate = hardwareMap.get(Servo.class, "s0_shooter_gate");
     }
     public void setShooterRpm(double rpm){
         MotorUtil.setRpm(shooterMotor, SHOOTER_SPEC, MotorUtil.clamp(rpm, SHOOTER_MAX_RPM));
@@ -89,6 +100,17 @@ abstract public class RobotController extends LinearOpMode {
      */
     protected void changeShooterTarget(double delta){
         shooterTargetRpm = MotorUtil.clamp(shooterTargetRpm + delta, SHOOTER_MAX_RPM);
+    }
+
+    /** Open or close the shooter gate */
+    protected void setShooterGateOpen(boolean open) {
+        // If the gate is already in the requested position, nothing has to be done.
+        if (open == currentShooterGatePosition) return;
+        if(open) {
+            shooterGate.setPosition(GATE_OPEN_POSITION);
+        } else {
+            shooterGate.setPosition(GATE_CLOSED_POSITION);
+        }
     }
 
 
